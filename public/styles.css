@@ -1,0 +1,152 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  /* Wyśrodkowanie w poziomie */
+  align-items: center;
+  /* Wyśrodkowanie w pionie */
+  min-height: 100vh;
+  background: #f7f7f7;
+}
+
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1em;
+}
+
+/* Plansza z pokojami */
+.container {
+  width: 40em;
+  height: 40em;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  grid-template-areas:
+      ". . Stairs Stairs . ."
+      "Kitchen1 Kitchen1 Corridor1 Toilet Bathroom Bathroom"
+      "Kitchen2 Corridor3 Corridor2 Corridor2 Corridor2 Storage"
+      "Kidsroom Kidsroom Bedroom Bedroom Workroom Workroom";
+  background: #f7f7f7;
+}
+
+/* Pokój */
+.room {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+}
+
+.room canvas {
+  width: 90%;
+  height: 90%;
+}
+
+/* Każde pomieszczenie */
+.stairs {
+  grid-area: Stairs;
+  border-left: 3px solid black;
+  border-right: 3px solid black;
+  border-top: 3px solid black;
+}
+
+.toilet {
+  grid-area: Toilet;
+  border: 3px solid black;
+}
+
+.bathroom {
+  grid-area: Bathroom;
+  border-right: 3px solid black;
+  border-bottom: 3px solid black;
+  border-top: 3px solid black;
+}
+
+.storage {
+  grid-area: Storage;
+  border-left: 3px solid black;
+  border-bottom: 3px solid black;
+  border-right: 3px solid black;
+}
+
+.kitchen1 {
+  grid-area: Kitchen1;
+  border-top: 3px solid black;
+  border-left: 3px solid black;
+}
+
+.corridor1 {
+  grid-area: Corridor1;
+  border-left: 3px solid black;
+  border-top: 3px solid black;
+}
+
+.kitchen2 {
+  grid-area: Kitchen2;
+  border-left: 3px solid black;
+  border-bottom: 3px solid black;
+  border-right: 3px solid black;
+}
+
+.corridor2 {
+  grid-area: Corridor2;
+  border-bottom: 3px solid black;
+}
+
+.corridor3 {
+  grid-area: Corridor3;
+  border-top: 3px solid black;
+  border-bottom: 3px solid black;
+}
+
+.kidsroom {
+  grid-area: Kidsroom;
+  border-left: 3px solid black;
+  border-bottom: 3px solid black;
+}
+
+.bedroom {
+  grid-area: Bedroom;
+  border-left: 3px solid black;
+  border-bottom: 3px solid black;
+  border-right: 3px solid black;
+}
+
+.workroom {
+  grid-area: Workroom;
+  border-bottom: 3px solid black;
+  border-right: 3px solid black;
+}
+
+/* Pasek z datami i przyciskiem */
+.date-controls {
+  display: flex;
+  gap: 0.5em;
+}
+
+/* Pasek odtwarzacza */
+.player-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.player-bar button {
+  border: none;
+  background: #ddd;
+  padding: 0.5em;
+  border-radius: 0.3em;
+  cursor: pointer;
+  font-size: 1em;
+}
+
+.player-bar button:hover {
+  background: #ccc;
+}
+
+.player-bar .progress {
+  flex: 1;
+}
