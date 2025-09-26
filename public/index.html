@@ -5,96 +5,143 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Measurements Dashboard</title>
+
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body>  
+<body>
   <div class="page-wrapper">
-    <div class="nav-bar">
-      <input type="button" value="Temperatura" />
-      <input type="button" value="Wilgotność" />
-      <input type="button" value="Temp. odczuwalna">
-      <input type="button" value="Wykres">
-    </div>
-    <!-- Plansza z pokojami -->
-    <div class="container">
-      <div class="stairs room schody"></div>
-        <div class="temperature"></div>
-        <div class="humidity"></div>
-        <div class="apparent"></div>
-        <canvas></canvas>
+    <!-- Plansza z pokojami (UWAGA: nie zmieniaj układu ani klas wewnątrz container) -->
+    <div class="container" id="container">
+      <div class="stairs room schody">
+        <div class="room-inner">
+          <div class="room-name">Schody</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
+      </div>
       <div class="toilet room toaleta">
-        <div class="temperature"></div>
-        <div class="humidity"></div>
-        <div class="apparent"></div>
-        <canvas></canvas>
+        <div class="room-inner">
+          <div class="room-name">Toaleta</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
       </div>
       <div class="bathroom room lazienka">
-        <div class="temperature"></div>
-        <div class="humidity"></div>
-        <div class="apparent"></div>
-        <canvas></canvas>
+        <div class="room-inner">
+          <div class="room-name">Łazienka</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
       </div>
       <div class="storage room graciarnia">
-        <div class="temperature"></div>
-        <div class="humidity"></div>
-        <div class="apparent"></div>
-        <canvas></canvas>
+        <div class="room-inner">
+          <div class="room-name">Schowek</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
       </div>
       <div class="kitchen1 room kuchnia">
-        <div class="temperature"></div>
-        <div class="humidity"></div>
-        <div class="apparent"></div>
-        <canvas></canvas>
+        <div class="room-inner">
+          <div class="room-name">Kuchnia 1</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
       </div>
-      <div class="corridor1 room korytarz"></div>
-      <div class="kitchen2 room kuchnia"></div>
-      <div class="corridor3 room korytarz"></div>
+      <div class="corridor1 room korytarz">
+        <div class="room-inner">
+          <div class="room-name">Korytarz 1</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
+      </div>
+      <div class="kitchen2 room kuchnia">
+        <div class="room-inner">
+          <div class="room-name">Kuchnia 2</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
+      </div>
+      <div class="corridor3 room korytarz">
+        <div class="room-inner">
+          <div class="room-name">Korytarz 3</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
+      </div>
       <div class="corridor2 room korytarz">
-        <div class="temperature"></div>
-        <div class="humidity"></div>
-        <div class="apparent"></div>
-        <canvas></canvas>
+        <div class="room-inner">
+          <div class="room-name">Korytarz 2</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
       </div>
       <div class="kidsroom room dzieciecy">
-        <div class="temperature"></div>
-        <div class="humidity"></div>
-        <div class="apparent"></div>
-        <canvas></canvas>
+        <div class="room-inner">
+          <div class="room-name">Pokój dzieci</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
       </div>
       <div class="bedroom room sypialnia">
-        <div class="temperature"></div>
-        <div class="humidity"></div>
-        <div class="apparent"></div>
-        <canvas></canvas>
+        <div class="room-inner">
+          <div class="room-name">Sypialnia</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
       </div>
       <div class="workroom room gabinet">
-        <div class="temperature"></div>
-        <div class="humidity"></div>
-        <div class="apparent"></div>
-        <canvas></canvas>
+        <div class="room-inner">
+          <div class="room-name">Gabinet</div>
+          <div class="value temperature"></div>
+          <canvas class="mini-chart"></canvas>
+        </div>
       </div>
     </div>
 
-    <!-- Linia z selektorami daty i przyciskiem -->
-    <div class="date-controls">
-      <input type="date" id="fromDate">
-      <input type="date" id="toDate">
-      <button>OK</button>
+    <!-- control line: date pickers + OK + Temperature/Humidity toggle -->
+    <div class="controls-row">
+      <div class="date-controls">
+        <label><input type="date" id="fromDate" /></label>
+        <label><input type="date" id="toDate" /></label>
+        <button id="btnFetch">OK</button>
+      </div>
+
+      <div class="mode-controls">
+        <button id="btnTemp" class="active">Temperatura</button>
+        <button id="btnHum">Wilgotność</button>
+      </div>
     </div>
 
     <!-- Pasek odtwarzania -->
     <div class="player-bar">
-      <button><i class="fa fa-backward"></i></button>
-      <button><i class="fa fa-play"></i></button>
-      <button><i class="fa fa-pause"></i></button>
-      <button><i class="fa fa-forward"></i></button>
-      <input type="range" min="0" max="100" value="25" class="progress">
+      <div class="player-buttons">
+        <button id="btnBackward" title="Cofnij"><i class="fa fa-backward"></i></button>
+        <button id="btnPlay" title="Play"><i class="fa fa-play"></i></button>
+        <button id="btnPause" title="Pause"><i class="fa fa-pause"></i></button>
+        <button id="btnForward" title="Przewiń do końca"><i class="fa fa-forward"></i></button>
+      </div>
+      <input id="progress" type="range" min="0" max="100" value="0" class="progress" />
     </div>
   </div>
-  <script src="/app.js"></script>
+
+  <!-- Modal for per-room chart -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button id="modalClose" class="modal-close">&times;</button>
+      <h3 id="modalTitle">Chart</h3>
+      <div class="modal-body">
+        <canvas id="modalChart" style="width:100%;height:320px;"></canvas>
+      </div>
+      <div class="modal-footer">
+        <button id="toggleDataset">Pokaż Wilgotność</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js" type="module"></script>
 </body>
 
 </html>
