@@ -15,6 +15,7 @@
   <div class="page-wrapper">
     <!-- Plansza z pokojami (UWAGA: nie zmieniaj układu ani klas wewnątrz container) -->
     <div class="container" id="container">
+      <div class="timestamp-display"></div>
       <div class="stairs room schody">
         <div class="room-inner">
           <div class="room-name">Schody</div>
@@ -104,8 +105,8 @@
     <!-- control line: date pickers + OK + Temperature/Humidity toggle -->
     <div class="controls-row">
       <div class="date-controls">
-        <label><input type="date" id="fromDate" /></label>
-        <label><input type="date" id="toDate" /></label>
+        <label><input type="datetime-local" id="fromDate" /></label>
+        <label><input type="datetime-local" id="toDate" /></label>
         <button id="btnFetch">OK</button>
       </div>
 

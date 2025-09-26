@@ -38,12 +38,13 @@ function toDateInputString(d) {
 }
 
 // --- init: default dates (last 5 days) ---
-(function initDates(){
+(function initDates() {
   const now = new Date();
   const to = new Date(now);
   const from = new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000);
-  fromDatePicker.value = toDateInputString(from);
-  toDatePicker.value = toDateInputString(to);
+
+  fromDatePicker.value = from.toISOString().slice(0, 16); //toDateInputString(from);
+  toDatePicker.value = to.toISOString().slice(0, 16); //toDateInputString(to);
 })();
 
 // --- fetch function ---
@@ -83,13 +84,16 @@ function buildMapsAndTimes(measurementsList) {
     (m.humidities || []).forEach(h => timesSet.add(new Date(h.dateTime).toISOString()));
   }
   // sorted ascending
-  globalTimes = Array.from(timesSet).sort((a,b) => new Date(a) - new Date(b));
+  globalTimes = Array.from(timesSet).sort((a, b) => new Date(a) - new Date(b));
 }
 
 // --- fill values into room divs for a given timestamp index ---
 function applyValuesAtIndex(idx) {
   if (!globalTimes.length) return;
   const ts = globalTimes[idx];
+  document.querySelector(".timestamp-display").innerText =
+    new Date(ts).toLocaleString();
+  updateBackground(new Date(ts));
   // for each measurement, find entry at or before ts (we choose exact match if available)
   for (const [nodeId, m] of measurementMap.entries()) {
     const boxes = document.getElementsByClassName(nodeId);
@@ -182,7 +186,7 @@ function lumaFromColor(colorStr) {
   const m = cs.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
   if (!m) return 0;
   const r = +m[1], g = +m[2], b = +m[3];
-  return 0.299*r + 0.587*g + 0.114*b;
+  return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
 // --- UI actions: fetch on OK click ---
@@ -201,10 +205,9 @@ function isoRangeFromInputs() {
     return { dateFrom: from.toISOString(), dateTo: to.toISOString() };
   }
   // from at 00:00:00
-  const dateFrom = new Date(fromVal + 'T00:00:00Z').toISOString();
+  const dateFrom = new Date(fromVal).toISOString();
   // to at 23:59:59.999
-  const d = new Date(toVal + 'T00:00:00Z');
-  d.setUTCHours(23,59,59,999);
+  const d = new Date(toVal);
   return { dateFrom: dateFrom, dateTo: d.toISOString() };
 }
 
@@ -214,10 +217,10 @@ async function loadForDatesFromInputs() {
   measurements = await fetchMeasurements(dateFrom, dateTo);
   // ensure temperatures/humidities are sorted ascending by date
   measurements.forEach(m => {
-    if (m.temperatures) m.temperatures.sort((a,b)=> new Date(a.dateTime)-new Date(b.dateTime));
-    if (m.humidities) m.humidities.sort((a,b)=> new Date(a.dateTime)-new Date(b.dateTime));
+    if (m.temperatures) m.temperatures.sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+    if (m.humidities) m.humidities.sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
   });
-  measurements.sort((a,b)=> (a.nodeId||'').localeCompare(b.nodeId||''));
+  measurements.sort((a, b) => (a.nodeId || '').localeCompare(b.nodeId || ''));
   buildMapsAndTimes(measurements);
   // reset sequence
   seqIndex = 0;
@@ -225,14 +228,14 @@ async function loadForDatesFromInputs() {
 }
 
 // update displays immediately with last values (mode-sensitive)
-function updateAllDisplaysStatic(){
+function updateAllDisplaysStatic() {
   // if no globalTimes -> show last known
   if (!globalTimes.length) {
     // fallback to lasts
-    for (const [nodeId, m] of measurementMap.entries()){
+    for (const [nodeId, m] of measurementMap.entries()) {
       const boxes = document.getElementsByClassName(nodeId);
       if (boxes.length === 0) continue;
-      for (const box of boxes){
+      for (const box of boxes) {
         const valEl = box.querySelector('.value');
         if (!valEl) continue;
         if (currentMode === 'temp') {
@@ -344,7 +347,7 @@ function openModalForNode(nodeId) {
 }
 
 modalClose.addEventListener('click', () => closeModal());
-modal.addEventListener('click', (ev)=> { if (ev.target === modal) closeModal(); });
+modal.addEventListener('click', (ev) => { if (ev.target === modal) closeModal(); });
 
 function closeModal() {
   modal.classList.add('hidden');
@@ -365,27 +368,54 @@ function renderModalChart() {
   if (!m) return;
   const ctx = modalChartCanvas.getContext('2d');
   if (modalChart) modalChart.destroy();
+  const dateFrom = new Date(fromDatePicker.value);
+  const dateTo = new Date(toDatePicker.value);
   if (modalDataset === 'temp') {
-    const labels = (m.temperatures || []).map(t => new Date(t.dateTime).toLocaleString());
-    const data = (m.temperatures || []).map(t => t.value);
+    const temperatures = (m.temperatures || []).filter(t => {
+      const d = new Date(t.dateTime);
+      console.info(`${dateFrom} - ${d} - ${dateTo}`);
+      return d >= dateFrom && d <= dateTo;
+    });
+    const labels = temperatures.map(t => new Date(t.dateTime).toLocaleString());
+    const data = temperatures.map(t => t.value);
     modalChart = new Chart(ctx, {
       type: 'line',
-      data: { labels, datasets: [{ label: 'Temperatura', data, borderColor: 'rgba(255,99,132,1)', backgroundColor:'rgba(255,99,132,0.15)', tension:0.25 }] },
-      options: { responsive:true, maintainAspectRatio:false }
+      data: { labels, datasets: [{ label: 'Temperatura', data, borderColor: 'rgba(255,99,132,1)', backgroundColor: 'rgba(255,99,132,0.15)', tension: 0.25 }] },
+      options: { responsive: true, maintainAspectRatio: false }
     });
   } else {
-    const labels = (m.humidities || []).map(t => new Date(t.dateTime).toLocaleString());
-    const data = (m.humidities || []).map(t => t.value);
+    const humidities = (m.humidities || []).filter(t => {
+      const d = new Date(t.dateTime);
+      return d >= dateFrom && d <= dateTo;
+    });
+    const labels = humidities.map(t => new Date(t.dateTime).toLocaleString());
+    const data = humidities.map(t => t.value);
     modalChart = new Chart(ctx, {
       type: 'line',
-      data: { labels, datasets: [{ label: 'Wilgotność', data, borderColor: 'rgba(54,162,235,1)', backgroundColor:'rgba(54,162,235,0.15)', tension:0.25 }] },
-      options: { responsive:true, maintainAspectRatio:false }
+      data: { labels, datasets: [{ label: 'Wilgotność', data, borderColor: 'rgba(54,162,235,1)', backgroundColor: 'rgba(54,162,235,0.15)', tension: 0.25 }] },
+      options: { responsive: true, maintainAspectRatio: false }
     });
   }
 }
 
+function getBackgroundForHour(date) {
+  const hour = date.getHours(); // 0–23
+  // mapowanie: noc (0h) = 20% jasności, południe (12h) = 100% jasności
+  const brightness = 20 + (Math.cos(hour * Math.PI / 12) * -1 + 1) * 40;
+  // brightness w przedziale 20–100
+  return `hsl(210, 30%, ${brightness}%)`;
+}
+
+function updateBackground(date) {
+  const hour = date.getHours(); // 0–23
+  const brightness = 20 + (Math.cos(hour * Math.PI / 12) * -1 + 1) * 40;
+  const backgroundForHour = `hsl(210, 30%, ${brightness}%)`;
+  document.querySelector(".container").style.background = backgroundForHour;  
+  document.querySelector(".timestamp-display").style.color = brightness < 70 ? 'white' : 'black';
+}
+
 // --- initial load ---
-(async function(){
+(async function () {
   await loadForDatesFromInputs();
   updateAllDisplaysStatic();
 })();
